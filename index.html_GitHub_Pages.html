@@ -1,106 +1,49 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Project</title>
-  <meta name="description" content="คำอธิบายโปรเจกต์สั้น ๆ สำหรับ SEO" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  <meta charset="UTF-8">
+  <title>Excel Viewer</title>
+  <!-- 1. ตัวช่วยอ่านไฟล์ Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-    header {
-      text-align: center;
-      padding: 80px 20px 40px;
-      border-bottom: 1px solid var(--border);
-    }
-    header h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; }
-    header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
-    .btn {
-      display: inline-block;
-      margin-top: 24px;
-      padding: 10px 24px;
-      background: var(--accent);
-      color: #0d1117;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: 6px;
-      transition: opacity .2s;
-    }
-    .btn:hover { opacity: .85; }
-    main {
-      flex: 1;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 48px 20px;
-    }
-    h2 { font-size: 1.5rem; margin-bottom: 20px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-    }
-    .card h3 { color: var(--accent); margin-bottom: 8px; font-size: 1.05rem; }
-    .card p { color: var(--muted); font-size: .95rem; }
-    footer {
-      text-align: center;
-      padding: 24px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: .9rem;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
+    body { font-family: sans-serif; padding: 20px; }
+    table, th, td { border: 1px solid #ccc; border-collapse: collapse; padding: 8px; }
+    th { background: #f2f2f2; }
+    #tableContainer { margin-top: 20px; overflow: auto; max-height: 500px; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>My Project</h1>
-    <p>คำอธิบายโปรเจกต์ของคุณแบบสั้น ๆ ว่าทำอะไร แก้ปัญหาอะไร</p>
-    <a class="btn" href="https://github.com/USERNAME/REPO" target="_blank" rel="noopener">ดูบน GitHub</a>
-  </header>
 
-  <main>
-    <h2>ฟีเจอร์</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>เร็ว</h3>
-        <p>โหลดไว ไม่มี dependency ภายนอก</p>
-      </div>
-      <div class="card">
-        <h3>Responsive</h3>
-        <p>ใช้งานได้ดีทั้งมือถือและเดสก์ท็อป</p>
-      </div>
-      <div class="card">
-        <h3>ปรับแต่งง่าย</h3>
-        <p>แก้สีได้ที่ตัวแปร CSS ด้านบนไฟล์เดียว</p>
-      </div>
-    </div>
-  </main>
+  <h2>อัปโหลดไฟล์ Excel</h2>
 
-  <footer>
-    © 2026 · สร้างโดย <a href="https://github.com/USERNAME">USERNAME</a>
-  </footer>
+  <!-- 2. ปุ่มเลือกไฟล์ -->
+  <input type="file" id="excelFile" accept=".xlsx, .xls" />
+
+  <!-- 3. ที่แสดงผลตาราง -->
+  <div id="tableContainer"></div>
+
+  <!-- 4. คำสั่งแปลง Excel เป็นตาราง -->
+  <script>
+    document.getElementById('excelFile').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        
+        // ดึงชีตแรกออกมาแสดง
+        const firstSheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheetName];
+        
+        // แปลงเป็นตาราง HTML
+        const html = XLSX.utils.sheet_to_html(worksheet);
+        document.getElementById('tableContainer').innerHTML = html;
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  </script>
+
 </body>
 </html>
